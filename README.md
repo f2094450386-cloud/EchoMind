@@ -11,6 +11,12 @@ EchoMind/
 └── docs/      # 原作者 PDF 学习文档
 ```
 
+## 集成版本
+
+- 后端基于 [Biscuit-AI531/EchoMind](https://github.com/Biscuit-AI531/EchoMind) 的 `cf545c7` 版本，包含动态 Skills 加载能力。
+- 前端同步自 [Biscuit-AI531/EchoMindFrontend](https://github.com/Biscuit-AI531/EchoMindFrontend) 的 `459e153` 版本。
+- 本地 `.env`、虚拟环境、运行日志和 ChromaDB 数据不纳入版本控制。
+
 ## 后端
 
 后端核心链路：
@@ -22,6 +28,7 @@ EchoMind/
 -> IntentRecognizer 三路融合识别意图
 -> MCPToolManager / KnowledgeBase 检索知识库
 -> AgentOrchestrator 路由到 General / Technical / Billing Agent
+-> SkillManager 按意图和 Agent 动态注入业务规则
 -> LLM 生成回复
 -> 写入记忆并异步更新用户画像
 ```
