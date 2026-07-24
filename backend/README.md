@@ -19,6 +19,7 @@
 用户请求 → Nginx → FastAPI → 意图识别（三路融合）
                            → 记忆读取（三级架构）
                            → Agent 路由（三层决策）
+                           → Skills 匹配（按意图和 Agent 注入规则）
                            → 工具调用（改写→召回→重排）
                            → 记忆写入 + 用户画像更新
                 ↑
@@ -31,6 +32,7 @@
 |------|---------|-------------|
 | **意图识别** | LLM + Embedding + Pattern 三路加权投票 | 复杂语义理解 + 零延迟兜底 |
 | **Agent 编排** | 意图路由 → 性能路由 → 降级路由 | 多 Agent 精准分发 + 容灾 |
+| **动态 Skills** | Markdown + YAML Front Matter + 热加载 | 无需改代码即可注入业务规则 |
 | **工具调用** | 查询改写 → 并行召回 → LLM 重排 | 检索不全、召回不好的优化 |
 | **记忆管理** | Redis 工作记忆 + ChromaDB 情景/画像 | 多轮对话上下文 + 跨会话记忆 |
 | **性能监控** | Z-score 异常检测 + Prometheus | Agent 在线表现实时追踪 |
@@ -95,6 +97,8 @@ python api/main.py --cli
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | `GET` | `/health` | 健康检查 + Agent 运行时统计 |
+| `GET` | `/skills` | 查看已加载的 Skills 和解析状态 |
+| `POST` | `/skills/reload` | 重新扫描并热加载 Skills |
 | `POST` | `/chat` | 主对话接口（意图识别 → Agent 路由 → 回复） |
 | `GET` | `/monitor` | 监控摘要（Agent/工具统计、告警、优化建议） |
 | `GET` | `/metrics` | Prometheus 指标端点 |
@@ -231,6 +235,8 @@ Monitor 采集 → 发现 Agent 成功率下降
 | `REDIS_URL` | Redis 连接 | `redis://localhost:6379/0` |
 | `CHROMA_HOST` | ChromaDB 地址 | `localhost` |
 | `CHROMA_PORT` | ChromaDB 端口 | `8001` |
+| `ECHOMIND_SKILLS_DIR` | Skills 根目录 | `./skills` |
+| `ECHOMIND_SKILLS_MAX_PROMPT_CHARS` | 单次注入提示词的最大字符数 | `5000` |
 | `PROMETHEUS_PORT` | Prometheus 指标端口 | `9091` |
 
 ---
